@@ -23,27 +23,25 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 module Seq_Storage (
-    input  logic       CLK,
-    input  logic       WRITE_ENABLE,
-    input  logic [3:0] WRITE_ADDR,
-    input  logic [1:0] NEW_CODE,
-    input  logic [3:0] READ_ADDR,
+    input logic CLK, WRITE_ENABLE,
+    input logic [3:0] WRITE_ADDR, READ_ADDR,
+    input logic [1:0] NEW_CODE,
     output logic [1:0] EXPECTED_CODE
 );
 
-    // Sixteen storage locations. Each location holds one 2-bit code.
-    logic [1:0] memory [0:15];
+    // holds the 16 codes for the game sequence
+    logic [1:0] saved_codes [0:15];
 
-    // Save NEW_CODE into the selected storage location.
+    // write a new code when the FSM says to
     always_ff @(posedge CLK) begin
         if (WRITE_ENABLE) begin
-            memory[WRITE_ADDR] <= NEW_CODE;
+            saved_codes[WRITE_ADDR] <= NEW_CODE;
         end
     end
 
-    // Send out the code stored at the selected read address.
+    // read whichever saved code the FSM selects
     always_comb begin
-        EXPECTED_CODE = memory[READ_ADDR];
+        EXPECTED_CODE = saved_codes[READ_ADDR];
     end
 
 endmodule
